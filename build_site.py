@@ -482,13 +482,17 @@ footer a { color:inherit; }
       <p>Printing</p>
       <a href="https://zslice.beetlebug.org/docs.html"><span class="bb-glyph">zs</span><span class="bb-name">zslice</span><small>FDM slicer in Zig</small></a>
       <a href="https://beetlebug.org/projects/printdeck/"><span class="bb-glyph">pd</span><span class="bb-name">printdeck</span><small>Klipper touch deck</small></a>
+      <p>Builds</p>
+      <a href="https://beetlebug.org/mini/"><span class="bb-glyph">bm</span><span class="bb-name">Bluespeaker Mini</span><small>Printed Bluetooth speaker</small></a>
+      <a href="https://beetlebug.org/bittlex/" aria-current="page"><span class="bb-glyph">bt</span><span class="bb-name">Bittle X pod</span><small>Pi add-on for Bittle X</small></a>
+      <a href="https://beetlebug.org/espresso-cup-holder/"><span class="bb-glyph">ec</span><span class="bb-name">Espresso cup holder</span><small>Printed cup stand</small></a>
       <p>Images</p>
       <a href="https://beetlebug.org/go-dims/"><span class="bb-glyph">gd</span><span class="bb-name">go-dims</span><small>Image server in Go</small></a>
       <a href="https://beetlebug.org/mod_dims/"><span class="bb-glyph">md</span><span class="bb-name">mod_dims</span><small>Image module for Apache</small></a>
     </div>
   </details>
   <span class="bb-sep">/</span>
-  <a class="bb-logo" href="./"><span class="bb-glyph">bx</span><span class="bb-logo-name">Bittle X pod</span></a>
+  <a class="bb-logo" href="./"><span class="bb-glyph">bt</span><span class="bb-logo-name">Bittle X pod</span></a>
   <nav class="bb-links" aria-label="Site"><a href="viewer/">3D viewer</a><a href="https://github.com/beetlebugorg/bittlex">GitHub</a><button class="bb-theme" type="button"></button></nav>
 </div></header>
 <main>
