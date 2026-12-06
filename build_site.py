@@ -356,6 +356,8 @@ def make_zip(P, path):
 
 def build_home():
     files = os.path.join(HOME, "files")
+    shutil.rmtree(os.path.join(HOME, "kit"), ignore_errors=True)
+    shutil.copytree(os.path.join(PROJ, "web", "kit"), os.path.join(HOME, "kit"))   # the site kit: header, theme, fonts
     shutil.rmtree(files, ignore_errors=True)
     for item in LEGAL:
         src, dst = os.path.join(PROJ, item), os.path.join(HOME, item)
@@ -426,22 +428,28 @@ PAGE = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pod for Bittle X Robot</title>
+<script>try{var t=localStorage.getItem("beetlebug-theme");if(t=="light"||t=="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="kit/bb.css">
+<script src="kit/bb.js" defer></script>
 <style>
 :root { --bg:#fbfbf9; --fg:#16181a; --muted:#4a4f55; --card:#ffffff; --line:#e2e2dc; --accent:#0a7f63; --accent-fg:#ffffff; --grid:#ecece6; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0f1112; --fg:#eceeed; --muted:#b2b8b6; --card:#161a1c; --line:#262b2d; --accent:#3fd1a6; --accent-fg:#062018; --grid:rgba(236,238,237,0.04); } }
 :root[data-theme="dark"] { --bg:#0f1112; --fg:#eceeed; --muted:#b2b8b6; --card:#161a1c; --line:#262b2d; --accent:#3fd1a6; --accent-fg:#062018; --grid:rgba(236,238,237,0.04); }
+/* The tokens of the site kit, for the header: from the colors of this page, light and dark. */
+:root:not([data-bb]) { --text:var(--fg); --text-2:var(--muted); --text-3:var(--muted); --surface:var(--card); --accent-ink:var(--accent-fg);
+  --bg-soft:color-mix(in srgb, var(--fg) 6%, var(--bg)); --bg-deep:color-mix(in srgb, var(--fg) 10%, var(--bg)); --line-strong:color-mix(in srgb, var(--fg) 25%, var(--bg)); }
 * { box-sizing:border-box; }
-body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-main { max-width:1040px; margin:0 auto; padding:32px 16px 48px; }
-header h1 { margin:0 0 6px; font-size:clamp(1.6rem, 4vw, 2.2rem); letter-spacing:-0.01em; }
-header p { margin:0 0 20px; color:var(--muted); max-width:62ch; }
+body { margin:0; background:var(--bg); color:var(--fg); font:var(--fs-body)/var(--lh-body) system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width:var(--wrap); margin:0 auto; padding:32px var(--gutter) 48px; }
+.intro h1 { margin:0 0 6px; font-size:var(--fs-h1); line-height:var(--lh-head); letter-spacing:-0.01em; }
+.intro p { margin:0 0 20px; color:var(--muted); max-width:var(--measure); }
 .viewer { display:inline-flex; align-items:center; gap:8px; padding:10px 16px; border-radius:10px; background:var(--accent); color:var(--accent-fg); font-weight:600; text-decoration:none; margin-bottom:28px; }
 .card { background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; margin-bottom:24px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); }
 .figs { display:grid; gap:1px; background:var(--line); }
 .figs img { width:100%; height:100%; object-fit:contain; display:block; min-height:180px; padding:12px; box-sizing:border-box;
   background-color:#fbfbf9; background-image:linear-gradient(#ecece6 1px, transparent 1px), linear-gradient(90deg, #ecece6 1px, transparent 1px); background-size:24px 24px; }
 .body { padding:20px 22px; }
-.body h2 { margin:0 0 8px; font-size:1.3rem; }
+.body h2 { margin:0 0 8px; font-size:var(--fs-h2); line-height:var(--lh-head); }
 .body p { margin:0 0 16px; color:var(--muted); }
 .links { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:8px; }
 .dl { display:flex; flex-direction:column; padding:9px 12px; border:1px solid var(--line); border-radius:9px; text-decoration:none; color:var(--fg); min-width:0; }
@@ -455,13 +463,41 @@ footer a { color:inherit; }
 </style>
 </head>
 <body>
+<header class="bb-top"><div class="bb-wrap">
+  <details class="bb-switch">
+    <summary aria-label="beetlebug projects"><svg width="18" height="18" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 6.5 8.5 3.5M21 6.5l2.5-3"/><circle cx="16" cy="9" r="4"/><path d="M16 13c-5.5 0-8.5 4-8.5 8.5S11 29 16 29s8.5-3 8.5-7.5S21.5 13 16 13Z"/><path d="M16 13v16"/><path d="M7.5 18 4 16.5M7.6 23.5 4 25M24.5 18l3.5-1.5M24.4 23.5 28 25"/></svg><span>beetlebug</span><span class="bb-caret">▾</span></summary>
+    <div class="bb-menu" role="menu">
+      <a class="bb-home" href="https://beetlebug.org/"><span class="bb-glyph"><svg width="16" height="16" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 6.5 8.5 3.5M21 6.5l2.5-3"/><circle cx="16" cy="9" r="4"/><path d="M16 13c-5.5 0-8.5 4-8.5 8.5S11 29 16 29s8.5-3 8.5-7.5S21.5 13 16 13Z"/><path d="M16 13v16"/><path d="M7.5 18 4 16.5M7.6 23.5 4 25M24.5 18l3.5-1.5M24.4 23.5 28 25"/></svg></span><span class="bb-name">beetlebug.org</span><small>All projects and builds</small></a>
+      <p>Toolkit</p>
+      <a href="https://beetlebug.org/ztcl/"><span class="bb-glyph">tcl</span><span class="bb-name">ztcl</span><small>Tcl in Zig</small></a>
+      <a href="https://beetlebug.org/ztk/"><span class="bb-glyph">tk</span><span class="bb-name">ztk</span><small>Tk in Zig</small></a>
+      <a href="https://beetlebug.org/flight-manual/"><span class="bb-glyph">fm</span><span class="bb-name">Flight Manual</span><small>Docs sites in ztcl</small></a>
+      <a href="https://beetlebug.org/hangar-floor/"><span class="bb-glyph">hf</span><span class="bb-name">Hangar Floor</span><small>Projects run by AI</small></a>
+      <p>Apps</p>
+      <a href="https://beetlebug.org/lookout-marine/"><span class="bb-glyph">lm</span><span class="bb-name">lookout marine</span><small>ENC chartplotter</small></a>
+      <a href="https://beetlebug.org/lamplighter/"><span class="bb-glyph">ll</span><span class="bb-name">Lamplighter</span><small>A platform game in ztk</small></a>
+      <a href="https://beetlebug.org/boxedin/"><span class="bb-glyph">bx</span><span class="bb-name">BoxedIn</span><small>Tiling for macOS</small></a>
+      <a href="https://beetlebug.org/dark-alley/"><span class="bb-glyph">da</span><span class="bb-name">Dark Alley</span><small>A system monitor in ztk</small></a>
+      <a href="https://beetlebug.org/ztk-outliner/"><span class="bb-glyph">ol</span><span class="bb-name">Outliner</span><small>Notes in plain files</small></a>
+      <p>Printing</p>
+      <a href="https://zslice.beetlebug.org/docs.html"><span class="bb-glyph">zs</span><span class="bb-name">zslice</span><small>FDM slicer in Zig</small></a>
+      <a href="https://beetlebug.org/projects/printdeck/"><span class="bb-glyph">pd</span><span class="bb-name">printdeck</span><small>Klipper touch deck</small></a>
+      <p>Images</p>
+      <a href="https://beetlebug.org/go-dims/"><span class="bb-glyph">gd</span><span class="bb-name">go-dims</span><small>Image server in Go</small></a>
+      <a href="https://beetlebug.org/mod_dims/"><span class="bb-glyph">md</span><span class="bb-name">mod_dims</span><small>Image module for Apache</small></a>
+    </div>
+  </details>
+  <span class="bb-sep">/</span>
+  <a class="bb-logo" href="./"><span class="bb-glyph">bx</span><span class="bb-logo-name">Bittle X pod</span></a>
+  <nav class="bb-links" aria-label="Site"><a href="viewer/">3D viewer</a><a href="https://github.com/beetlebugorg/bittlex">GitHub</a><button class="bb-theme" type="button"></button></nav>
+</div></header>
 <main>
-<header>
+<div class="intro">
   <h1>Pod for Bittle X Robot</h1>
   <p>The 3D model for the Bittle X hardware and software of <a href="https://github.com/LineChef">LineChef</a>
   (<a href="https://github.com/LineChef/BittleX">LineChef/BittleX</a>).</p>
   <p>A 3D-printed pod for the Petoi Bittle X. It holds a Raspberry Pi Zero 2 W, a PiSugar S battery, an amp, a speaker and a mic. The repository also has a peg cover for other add-ons. This is an independent community project. It is not affiliated with or endorsed by Petoi. Bittle and Petoi are trademarks of Petoi LLC. Download the documents, the print files and the CAD below.</p>
-</header>
+</div>
 <a class="viewer" href="viewer/">Open the 3D viewer &rarr;</a>
 {{CARDS}}
 <footer>Updated {{DATE}}. Code: MIT. Designs and documents: CC BY 4.0, Jeremy Collins.
