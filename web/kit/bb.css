@@ -121,7 +121,7 @@ h1, h2, h3, h4 { font-family: var(--head); }
 }
 .bb-wrap { display: flex; align-items: center; gap: 16px; height: 60px; max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
 .bb-sep { color: var(--text-3); font-size: 13px; margin-left: -4px; }
-.bb-logo { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font: 700 22px/1 var(--head); }
+.bb-logo { display: inline-flex; align-items: center; gap: 10px; min-width: 0; white-space: nowrap; color: var(--text); text-decoration: none; font: 700 22px/1 var(--head); }
 .bb-logo:hover { color: var(--text); }
 .bb-glyph { width: 34px; height: 26px; border-radius: 0; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font: 600 13px/1 var(--mono); }
 .bb-links { margin-left: auto; display: flex; gap: 4px; align-items: center; }
@@ -161,4 +161,9 @@ h1, h2, h3, h4 { font-family: var(--head); }
   .bb-wrap { gap: 12px; padding: 0 16px; }
   .bb-theme { min-width: 0; margin-left: 4px; padding: 5px 7px; }
   .bb-theme .tt-text { display: none; }
+  /* A long site name shrinks and ends in an ellipsis, so the theme button stays on the screen. */
+  .bb-switch summary > span:not(.bb-caret) { display: none; }
+  .bb-logo { min-width: 0; font-size: 18px; gap: 8px; }
+  .bb-logo .bb-glyph { flex: none; }
+  .bb-logo-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 }
