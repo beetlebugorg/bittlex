@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bittle X Viewer</title>
+<!-- kit head -->
 <style>
   :root {
     --bg: #fbfbf9; --panel: #ffffff; --ink: #16181a; --muted: #80868d;
@@ -26,7 +27,8 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
     font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  #app { display: grid; grid-template-columns: 300px 1fr; height: 100%; }
+  body { display: flex; flex-direction: column; }
+  #app { display: grid; grid-template-columns: 300px 1fr; flex: 1; min-height: 0; }
   aside { background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; padding: 14px 16px 24px; }
   h1 { font-size: 16px; margin: 0 0 2px; }
   .sub { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
@@ -45,11 +47,11 @@
              place-items: center; font-size: 13px; color: var(--muted); cursor: pointer; }
   input[type=range] { width: 100%; accent-color: var(--accent); }
   .btns { display: flex; flex-wrap: wrap; gap: 6px; }
-  button { background: var(--chip); color: var(--ink); border: 1px solid var(--line); border-radius: 6px;
+  #app button { background: var(--chip); color: var(--ink); border: 1px solid var(--line); border-radius: 6px;
     padding: 5px 9px; font: inherit; font-size: 12px; cursor: pointer; }
-  button:hover { border-color: var(--accent); }
-  button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-  button:disabled { opacity: .45; cursor: default; }
+  #app button:hover { border-color: var(--accent); }
+  #app button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  #app button:disabled { opacity: .45; cursor: default; }
   .lbl { font-size: 12px; min-width: 78px; }
   .val { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; min-width: 52px; text-align: right; }
   .grp { font-size: 12px; color: var(--muted); margin-top: 8px; }
@@ -95,6 +97,7 @@
 </style>
 </head>
 <body>
+<!-- kit header -->
 <div id="app">
   <aside>
     <h1 id="title">Bittle X Viewer</h1>
@@ -141,7 +144,7 @@
 
     <h2>Tools</h2>
     <div class="btns">
-      <button id="measure">Measure</button><button id="wire">Edges</button><button id="theme">Theme</button>
+      <button id="measure">Measure</button><button id="wire">Edges</button>
       <button id="resetAll">Reset parts</button>
     </div>
 
@@ -222,6 +225,7 @@ function isDark() { return getComputedStyle(document.documentElement).getPropert
 const theme = () => (isDark() ? "dark" : "light");
 function themeColors() { if (typeof styleAll === "function" && Object.keys(parts).length) styleAll(); }
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => themeColors());
+document.addEventListener("themechange", () => themeColors());
 
 function resize() {
   const r = view.getBoundingClientRect();
@@ -558,14 +562,11 @@ $("cutaxis").addEventListener("click", e => {
 });
 cut.addEventListener("input", applyCut); flip.addEventListener("change", applyCut);
 
-// ---- views, edges, theme
+// ---- views, edges
 $("views").addEventListener("click", e => { if (e.target.dataset.v) setView(e.target.dataset.v); });
 $("wire").classList.add("on");
 $("wire").addEventListener("click", e => {
   edgesOn = !edgesOn; e.target.classList.toggle("on", edgesOn); styleAll();
-});
-$("theme").addEventListener("click", () => {
-  document.documentElement.dataset.theme = isDark() ? "light" : "dark"; themeColors();
 });
 
 // ---- picking

@@ -2,6 +2,7 @@
 
 The viewer page is web/viewer.html, with the line-art look of web/lineart.js. They go to site/viewer/ with the
 installed-frame STLs (site/viewer/models) and site/viewer/manifest.json.
+Each page has the header of the beetlebug site kit (web/kit/, copied to site/kit/) and the colors of web/colors.css.
 It uses only the Python standard library and the committed package files,
 so GitHub Actions runs it without the CAD tools. Preview with:
   python3 -m http.server 8800 --bind 0.0.0.0 --directory site
@@ -255,10 +256,43 @@ STEPS = [
 ]
 
 
+WEB = os.path.join(PROJ, "web")
+
+
+def kit_head(root):
+    """The head lines of the kit: the theme script, the kit CSS, the colors of the site and the kit script."""
+    return (open(os.path.join(WEB, "kit", "bb-head.html")).read().strip() + "\n"
+            f'<link rel="stylesheet" href="{root}kit/bb.css">\n'
+            f'<link rel="stylesheet" href="{root}colors.css">\n'
+            f'<script src="{root}kit/bb.js" defer></script>')
+
+
+def kit_header(root, page):
+    """The header template of the kit, filled for this site. root is the path from the page to the site root."""
+    t = open(os.path.join(WEB, "kit", "bb-header.html")).read().strip()
+    t = t.replace('<a href="https://beetlebug.org/bittlex/">', '<a href="https://beetlebug.org/bittlex/" aria-current="page">')
+    links = []
+    for key, href, label, cls in (("home", root or "./", "Downloads", ""), ("viewer", root + "viewer/", "Viewer", "bb-keep"),
+                                  ("source", "https://github.com/beetlebugorg/bittlex", "Source", "")):
+        attrs = (f' class="{cls}"' if cls else "") + (' aria-current="page"' if key == page else "")
+        links.append(f'<a{attrs} href="{href}">{label}</a>')
+    return (t.replace("{{HERE_URL}}", root or "./").replace("{{GLYPH}}", "bt").replace("{{HERE_NAME}}", "Bittle X pod")
+             .replace("{{LINKS}}", "".join(links)).replace("{{SIBS}}", ""))
+
+
+def kit_files():
+    """Copy the kit (CSS, script, fonts) and the colors into site/."""
+    shutil.rmtree(os.path.join(HOME, "kit"), ignore_errors=True)
+    shutil.copytree(os.path.join(WEB, "kit"), os.path.join(HOME, "kit"), ignore=shutil.ignore_patterns("*.html"))
+    shutil.copy2(os.path.join(WEB, "colors.css"), os.path.join(HOME, "colors.css"))
+
+
 def main():
     shutil.rmtree(SITE, ignore_errors=True)
     os.makedirs(MD, exist_ok=True)
-    shutil.copy2(os.path.join(os.path.dirname(ROOT), "web", "viewer.html"), os.path.join(SITE, "index.html"))
+    viewer = open(os.path.join(WEB, "viewer.html")).read()
+    viewer = viewer.replace("<!-- kit head -->", kit_head("../")).replace("<!-- kit header -->", kit_header("../", "viewer"))
+    open(os.path.join(SITE, "index.html"), "w").write(viewer)
     shutil.copy2(os.path.join(os.path.dirname(ROOT), "web", "lineart.js"), os.path.join(SITE, "lineart.js"))
     out = []
     copied = {}
@@ -415,7 +449,8 @@ def build_home():
     <div class="links">{"".join(links)}</div>
   </div>
 </section>''')
-    html = PAGE.replace("{{CARDS}}", "\n".join(cards)).replace("{{DATE}}", datetime.date.today().isoformat())
+    html = (PAGE.replace("{{KIT_HEAD}}", kit_head("")).replace("{{KIT_HEADER}}", kit_header("", "home"))
+            .replace("{{CARDS}}", "\n".join(cards)).replace("{{DATE}}", datetime.date.today().isoformat()))
     open(os.path.join(HOME, "index.html"), "w").write(html)
     print("home ready")
 
@@ -426,6 +461,7 @@ PAGE = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pod for Bittle X Robot</title>
+{{KIT_HEAD}}
 <style>
 :root { --bg:#fbfbf9; --fg:#16181a; --muted:#4a4f55; --card:#ffffff; --line:#e2e2dc; --accent:#0a7f63; --accent-fg:#ffffff; --grid:#ecece6; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0f1112; --fg:#eceeed; --muted:#b2b8b6; --card:#161a1c; --line:#262b2d; --accent:#3fd1a6; --accent-fg:#062018; --grid:rgba(236,238,237,0.04); } }
@@ -433,8 +469,8 @@ PAGE = """<!doctype html>
 * { box-sizing:border-box; }
 body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
 main { max-width:1040px; margin:0 auto; padding:32px 16px 48px; }
-header h1 { margin:0 0 6px; font-size:clamp(1.6rem, 4vw, 2.2rem); letter-spacing:-0.01em; }
-header p { margin:0 0 20px; color:var(--muted); max-width:62ch; }
+main > header h1 { margin:0 0 6px; font-size:clamp(1.6rem, 4vw, 2.2rem); letter-spacing:-0.01em; }
+main > header p { margin:0 0 20px; color:var(--muted); max-width:62ch; }
 .viewer { display:inline-flex; align-items:center; gap:8px; padding:10px 16px; border-radius:10px; background:var(--accent); color:var(--accent-fg); font-weight:600; text-decoration:none; margin-bottom:28px; }
 .card { background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; margin-bottom:24px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); }
 .figs { display:grid; gap:1px; background:var(--line); }
@@ -455,6 +491,7 @@ footer a { color:inherit; }
 </style>
 </head>
 <body>
+{{KIT_HEADER}}
 <main>
 <header>
   <h1>Pod for Bittle X Robot</h1>
@@ -477,3 +514,4 @@ See <a href="LICENSE.md">LICENSE.md</a> and <a href="ATTRIBUTION.md">ATTRIBUTION
 if __name__ == "__main__":
     main()
     build_home()
+    kit_files()

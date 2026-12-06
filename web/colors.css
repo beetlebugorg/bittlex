@@ -1,0 +1,21 @@
+/* The colors of the beetlebug site kit (kit/bb.css) for this site, light and dark. */
+:root {
+  --bg: #fbfbf9; --bg-soft: #f2f2ee; --bg-deep: #e8e8e2; --surface: #ffffff; --code-bg: #f2f2ee;
+  --text: #16181a; --text-2: #4a4f55; --text-3: #5f656b; --sib: #4a4f55;
+  --line: #e2e2dc; --line-strong: #cfcfc7;
+  --accent: #0a7f63; --accent-strong: #076650; --accent-soft: #dcefe9; --accent-ink: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1112; --bg-soft: #1d2224; --bg-deep: #262b2d; --surface: #161a1c; --code-bg: #1d2224;
+    --text: #eceeed; --text-2: #b2b8b6; --text-3: #8d9593; --sib: #b2b8b6;
+    --line: #262b2d; --line-strong: #3a4144;
+    --accent: #3fd1a6; --accent-strong: #6fe0bf; --accent-soft: #12302a; --accent-ink: #062018;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1112; --bg-soft: #1d2224; --bg-deep: #262b2d; --surface: #161a1c; --code-bg: #1d2224;
+  --text: #eceeed; --text-2: #b2b8b6; --text-3: #8d9593; --sib: #b2b8b6;
+  --line: #262b2d; --line-strong: #3a4144;
+  --accent: #3fd1a6; --accent-strong: #6fe0bf; --accent-soft: #12302a; --accent-ink: #062018;
+}
